@@ -1,0 +1,41 @@
+name: site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: unpack first upload
+        run: |
+          if ls site.part-* >/dev/null 2>&1; then
+            cat site.part-* | tar xz
+            git rm -q --cached site.part-*
+            rm site.part-*
+            git config user.name site
+            git config user.email site@users.noreply.github.com
+            git add -A
+            git commit -qm "site files"
+            git push
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: d
+        uses: actions/deploy-pages@v4
