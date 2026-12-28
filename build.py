@@ -101,7 +101,7 @@ def art_ld(w,url):
     if url: d['url']=url
     return d
 # home
-def SR(up,home=False): return f'''<form class="find need" role="search" data-go="{up}artists/{IX if home else ''}"{' data-home' if home else ''}><label for="q">חיפוש אמן או אמנית</label><div><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="למשל: גולד"><button class="btn">לחפש</button></div><p class="fs" role="status"></p></form>'''
+def SR(up,home=False): return f'''<form class="find need" role="search" data-go="{up}artists/{IX if home else ''}"{' data-home' if home else ''}><label for="q">חיפוש אמן או אמנית</label><div><svg class="mg" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="למשל: גולד"><button type="button" class="x" aria-label="לנקות את החיפוש" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><button class="fb">חיפוש</button></div><p class="fs" role="status"></p></form>'''
 def card(w,up,H):
     a=ART[w['a']];ks=[KD[x.strip()] for x in a['תחום'].split(',') if x.strip()]
     nm=f'<a href="{up}artists/{w["a"]}/{IX}">{e(a["שם"])}</a>' if w['a'] in PAGES else e(a['שם'])

@@ -111,17 +111,19 @@ $$('.box').forEach((el) => $('.cta', el).addEventListener('click', () => {
 
 /* search */
 const norm = (s) => s.toLowerCase().replace(/['"\u05f3\u05f4\u2019\u2018`().,]/g, '').replace(/[-_\u05be\u2013]/g, ' ').replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ').replace(/\s+/g, ' ').trim();
-const fm = $('.find'), qi = fm && $('input', fm); let dom = '';
+const mq2 = matchMedia('(prefers-reduced-motion: reduce)'), fm = $('.find'), qi = fm && $('input', fm); let dom = '';
 function sift() {
   const t = qi && !('home' in fm.dataset) ? norm(qi.value) : '', p = t ? t.split(' ') : []; let c = 0;
   $$('.grid li').forEach((l) => { const s = norm(l.dataset.n), ok = p.every((x) => s.includes(x)) && (!dom || l.dataset.k.split(',').includes(dom)); l.hidden = !ok; c += ok; });
-  if (qi && !('home' in fm.dataset)) $('.fs', fm).textContent = !t ? '' : !c ? 'לא מצאנו אמן בשם הזה. נסו רק שם פרטי או רק שם משפחה.' : c === 1 ? 'נמצא אמן אחד.' : `נמצאו ${c} אמנים.`;
+  if (qi && !('home' in fm.dataset)) $('.fs', fm).textContent = !t ? '' : !c ? 'לא מצאנו אמן בשם הזה. נסו רק שם פרטי או רק שם משפחה.' : c === 1 ? 'נמצאה תוצאה אחת.' : `נמצאו ${c} תוצאות.`;
 }
 if (fm) {
+  const xb = $('.x', fm), xs = () => { xb.hidden = !qi.value; }, top = () => scrollTo({ top: fm.getBoundingClientRect().top + scrollY - 18, behavior: mq2.matches ? 'auto' : 'smooth' });
+  xb.onclick = () => { qi.value = ''; xs(); sift(); qi.focus(); }; qi.addEventListener('input', xs);
   if ('home' in fm.dataset) fm.onsubmit = (e) => { e.preventDefault(); if (qi.value.trim()) location.href = fm.dataset.go + '#q=' + encodeURIComponent(qi.value.trim()); else qi.focus(); };
   else {
-    qi.oninput = sift; fm.onsubmit = (e) => { e.preventDefault(); sift(); qi.blur(); };
-    const h = () => { if (location.hash.startsWith('#q=')) { try { qi.value = decodeURIComponent(location.hash.slice(3)); } catch (e) { return; } sift(); } };
+    qi.oninput = sift; fm.onsubmit = (e) => { e.preventDefault(); sift(); qi.blur(); if (qi.value.trim()) top(); };
+    const h = () => { if (location.hash.startsWith('#q=')) { try { qi.value = decodeURIComponent(location.hash.slice(3)); } catch (e) { return; } xs(); sift(); top(); } };
     h(); addEventListener('hashchange', h);
   }
 }
