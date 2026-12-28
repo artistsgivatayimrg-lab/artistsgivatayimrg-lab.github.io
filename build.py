@@ -49,7 +49,7 @@ for k in ART:  # כל אמן מופיע ברשימה, גם אם לא סומנה 
 HOME=[w for w in WK if w['home']]
 PAGES=[k for k in ART if (k=='iris-moalem' if '--stage3' in sys.argv else any(w['a']==k for w in WK))]
 IX='index.html' if PRE else ''
-CF=R/'data/comments.txt';CURL=CF.read_text('utf8').strip() if CF.exists() else ''  # כתובת שירות התגובות; ריק = אין תגובות באתר
+CF=R/'data/comments.txt';CURL=CF.read_text('utf8').strip() if CF.exists() and not PRE else ''  # כתובת שירות התגובות; ריק = אין תגובות באתר
 CM='' if not (CURL or PRE) else f'''<section class="cm" data-url="{e(CURL)}" aria-label="תגובות"><h3>תגובות</h3><ul class="cl"></ul><p class="cn"></p><form><label>השם שלכם<input name="n" maxlength="40" autocomplete="name" required></label><label>התגובה<textarea name="t" maxlength="300" rows="3" required></textarea></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">לשלוח תגובה</button><p class="cs" role="status"></p><p class="cp">השם והתגובה יופיעו באתר לכולם.</p></form></section>'''
 def works_js(ws,up): return [{**{k:w[k] for k in ('key','name','title','sub','line','r','frame','wall','alt','ig','dm','profile','msg')},'src':f"{up}img/{w['id']}-1200.webp",'set':f"{up}img/{w['id']}-640.webp {w['w64']}w, {up}img/{w['id']}-1200.webp {w['w12']}w",'small':f"{up}img/{w['id']}-200.webp"} for w in ws]
 def frame(w,up,attr='',sizes='(max-width:760px) 62vw, 500px',lazy=True,small=False):
@@ -136,6 +136,10 @@ sub('/about/','על האיגוד',HD('על האיגוד')+f'''<section class="se
 <h2>מי אנחנו</h2><p>קהילה של אמנים ואמניות מתחומים שונים: ציור, פיסול, צילום, וידאו ארט, אמנות דיגיטלית, ספרות ושירה.</p>
 <h2>מה אנחנו עושים</h2><p>תערוכות ואירועי אמנות, מפגשי אמנים, הרצאות וסדנאות, ושיתופי פעולה עם מוסדות תרבות, עם רשויות מקומיות ועם הקהילה.</p>
 <p class="acts"><a class="btn" href="../artists/{IX}">להכיר את האמנים</a><a class="pf" href="../events/{IX}">לתערוכות ולאירועים</a></p></div></section>''',[{'@type':'AboutPage','url':BASE+'/about/','name':'על האיגוד','inLanguage':'he','about':{'@id':BASE+'/#org'}}],wall='green')
+if CURL:  # עמוד מחיקת תגובה. מגיעים אליו רק מהקישור במייל לאיגוד
+    (O/'delete').mkdir();(O/'delete/index.html').write_text(f'''<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>מחיקת תגובה</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="../favicon.png"><link rel="stylesheet" href="../style.css"></head>
+<body data-wall="petrol"><main class="del" data-url="{e(CURL)}"><h1>מחיקת תגובה</h1><p class="ds" role="status">טוענים את התגובה.</p><blockquote hidden><b></b><p></p></blockquote><button type="button" class="btn" hidden>למחוק מהאתר</button><p><a href="../">לאתר</a></p></main><script src="../delete.js"></script></body></html>''','utf8');shutil.copy(R/'src/delete.js',O/'delete.js')
 JM='היי, אני אמן/ית מהאזור ואשמח לשמוע איך מצטרפים לאיגוד.'
 sub('/join/','הצטרפות',HD('יש עוד מקום על הקיר','הצטרפות לאיגוד ויצירת קשר')+f'''<section class="sec dark"><div class="who solo"><div><div class="box"><h2>לכתוב לאיגוד</h2><p class="m">{JM}</p><a class="btn cta" href="https://ig.me/m/{OIG}" target="_blank" rel="noopener" data-msg="{JM}">לשלוח הודעה באינסטגרם</a></div><p class="note">רוצים לדבר על יצירה מסוימת? בעמוד של כל אמן יש כפתור הודעה. <a href="../artists/{IX}">לכל האמנים</a></p></div></div></section>''',[{'@type':'ContactPage','url':BASE+'/join/','name':'הצטרפות וקשר','inLanguage':'he'}],wall='rust')
 for k in PAGES:
