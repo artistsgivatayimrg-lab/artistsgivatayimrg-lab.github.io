@@ -101,10 +101,11 @@ def art_ld(w,url):
     if url: d['url']=url
     return d
 # home
+def SR(up,home=False): return f'''<form class="find need" role="search" data-go="{up}artists/{IX if home else ''}"{' data-home' if home else ''}><label for="q">חיפוש אמן או אמנית</label><div><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="למשל: גולד"><button class="btn">לחפש</button></div><p class="fs" role="status"></p></form>'''
 def card(w,up,H):
     a=ART[w['a']];ks=[KD[x.strip()] for x in a['תחום'].split(',') if x.strip()]
     nm=f'<a href="{up}artists/{w["a"]}/{IX}">{e(a["שם"])}</a>' if w['a'] in PAGES else e(a['שם'])
-    return f'<li data-k="{",".join(ks)}"><div class="h">{frame(w,up,f"data-open={H.index(w)}","190px")}</div><h3>{nm}</h3><p>{e(a["טכניקה"] or a["תחום"])}</p>'+(f'<a class="dm" href="{w["dm"]}" target="_blank" rel="noopener" data-msg="{e(w["msg"])}">הודעה באינסטגרם</a>' if w['ig'] else '')+'</li>'
+    return f'<li data-n="{e(a["שם"])} {e(w["ig"])} {e(w["a"].replace("-"," "))}" data-k="{",".join(ks)}"><div class="h">{frame(w,up,f"data-open={H.index(w)}","190px")}</div><h3>{nm}</h3><p>{e(a["טכניקה"] or a["תחום"])}</p>'+(f'<a class="dm" href="{w["dm"]}" target="_blank" rel="noopener" data-msg="{e(w["msg"])}">הודעה באינסטגרם</a>' if w['ig'] else '')+'</li>'
 FIRST=[w for i,w in enumerate(HOME) if w['a'] not in [x['a'] for x in HOME[:i]]]
 ev=evf='';today=dt.date.today();evld=[]
 E_=[x for x in rows(wb,'אירועים') if x['להציג']=='כן' and x['התחלה']]
@@ -118,7 +119,7 @@ for x in sorted(E_,key=lambda x:x['התחלה'],reverse=True):
 NXT=f'<article><h3>מה הלאה?</h3><p>תערוכות, ערבי רישום ומפגשים חדשים מתפרסמים קודם <a href="{IGU}{OIG}/" target="_blank" rel="noopener">באינסטגרם של האיגוד</a>.</p></article>'
 S=SEO['/']
 page('/',S['כותרת לגוגל (title)'],S['תיאור לגוגל (description)'],hero(HOME,'')+f'''
-<section class="sec dark" id="artists"><div class="bar"><h2>האמנים</h2></div><ul class="grid">{"".join(card(w,"",HOME) for w in FIRST[:10])}</ul><p class="more"><a class="btn" href="artists/{IX}">לכל האמנים</a></p></section>
+<section class="sec dark" id="artists"><div class="bar"><h2>האמנים</h2></div>{SR("",True)}<ul class="grid">{"".join(card(w,"",HOME) for w in FIRST[:10])}</ul><p class="more"><a class="btn" href="artists/{IX}">לכל האמנים</a></p></section>
 <section class="sec light" id="events"><h2 data-ev>תערוכות ואירועים</h2><div class="evs">{ev}{NXT}</div></section>
 <section class="join" id="join"><h2>יש עוד מקום על הקיר</h2><p>יוצרים ברמת גן או בגבעתיים? בואו להכיר.</p><a class="btn cta" href="join/{IX}">איך מצטרפים</a></section>''',HOME,[ORGLD,{'@type':'WebSite','url':BASE+'/','name':ORG,'inLanguage':'he','publisher':{'@id':BASE+'/#org'}}]+evld,og(HOME,'og-home.jpg'),home=True)
 urls=['/']+[u for u,_ in NV]
@@ -128,7 +129,7 @@ def sub(u,t,body,ld,ws=[],wall='petrol'): p=SEO[u];page(u,p['כותרת לגוג
 kb=lambda v,t,on='false':f'<button type="button" value="{v}" aria-pressed="{on}">{t}</button>'
 has={KD[x.strip()] for w in FIRST for x in ART[w['a']]['תחום'].split(',') if x.strip()}
 flt=kb('','הכל','true')+''.join(kb(v,t) for t,v in KD.items() if v in has)
-sub('/artists/','האמנים',HD('האמנים','ציירים ופסלים מרמת גן ומגבעתיים')+f'''<section class="sec dark"><h2 class="vh">כל האמנים</h2><div class="flt need" role="group" aria-label="סינון לפי תחום">{flt}</div><ul class="grid">{''.join(card(w,'../',FIRST) for w in FIRST)}</ul></section>''',[{'@type':'CollectionPage','url':BASE+'/artists/','name':'האמנים','inLanguage':'he'},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'name':w['name'],'url':f"{BASE}/artists/{w['a']}/"} for i,w in enumerate(FIRST)]}],ws=FIRST,wall='')
+sub('/artists/','האמנים',HD('האמנים','ציירים ופסלים מרמת גן ומגבעתיים')+f'''<section class="sec dark"><h2 class="vh">כל האמנים</h2>{SR("../")}<div class="flt need" role="group" aria-label="סינון לפי תחום">{flt}</div><ul class="grid">{''.join(card(w,'../',FIRST) for w in FIRST)}</ul></section>''',[{'@type':'CollectionPage','url':BASE+'/artists/','name':'האמנים','inLanguage':'he'},{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'name':w['name'],'url':f"{BASE}/artists/{w['a']}/"} for i,w in enumerate(FIRST)]}],ws=FIRST,wall='')
 nx=NXT.replace('h3>','h2>')
 sub('/events/','תערוכות ואירועים',HD('תערוכות ואירועים')+f'<section class="sec light"><div class="evs">{evf}{nx}</div></section>',[{'@type':'CollectionPage','url':BASE+'/events/','name':'תערוכות ואירועים','inLanguage':'he'}]+evld,wall='navy')
 sub('/about/','על האיגוד',HD('על האיגוד')+f'''<section class="sec dark"><div class="txt"><p class="big">איגוד הציירים והפסלים גבעתיים–רמת גן הוא עמותה רשומה של אמנים ואמניות. המטרה: לקדם את האמנות בישראל ולהביא את היוצרים לקדמת הבמה.</p>
