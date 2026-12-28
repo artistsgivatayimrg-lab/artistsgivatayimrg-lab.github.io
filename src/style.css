@@ -110,3 +110,6 @@ dialog::backdrop{background:#000}
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 @media (max-width:760px){nav a[target]{display:none}}
 .box .pf{margin-top:14px}.via .m,.via .pf{display:none}.via h3{margin-bottom:16px}.via .cta{background:none;border:1px solid #f4f2ed8c;color:var(--ink)}.via .cta:hover{background:#ffffff1c}
+.tocm{margin-top:18px}
+.cm{max-width:720px;margin:56px auto 40px;padding-top:36px;border-top:1px solid #f4f2ed40}.cm h3{font:400 34px/1.2 var(--serif)}.cl{list-style:none;margin:20px 0 0;padding:0}.cl li{padding:16px 0;border-bottom:1px solid #f4f2ed26}.cl span{margin-inline-start:12px;font-size:16px;opacity:.8}.cl p{margin-top:6px;overflow-wrap:anywhere}.cn{margin-top:14px}.cn:empty,.cs:empty{display:none}
+.cm form{display:grid;gap:18px;margin-top:28px}.cm label{display:grid;gap:8px;font-weight:600}.cm input,.cm textarea{width:100%;padding:13px 14px;border:1px solid #f4f2ed8c;border-radius:0;background:#00000042;color:var(--ink);font:400 18px/1.5 Assistant,Arial,sans-serif;resize:vertical}.cm .hp{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}.cm .btn{justify-self:start}.cm .btn:disabled{opacity:.6}.cp{font-size:16px;opacity:.85}

@@ -40,7 +40,7 @@ for w in rows(wb,'יצירות'):
     al=str(w.get('תיאור התמונה') or '')
     ig=a['אינסטגרם'];q=f'את "{title}"' if title and not title.startswith('מסדרת') else 'יצירה'
     ds=f' ({al})' if al and q=='יצירה' else ''
-    WK.append(dict(id=b,a=k,name=name,title=title,sub=sub,line=', '.join(x for x in (title,sub) if x),r=round(im.width/im.height,4),frame=FR.get(w['מסגרת'],'gold'),wall=WL.get(w['צבע קיר'],'petrol'),home=w['בעמוד הבית']=='כן',tech=w['טכניקה'],
+    WK.append(dict(key=f"{k}/{w['קובץ תמונה']}",id=b,a=k,name=name,title=title,sub=sub,line=', '.join(x for x in (title,sub) if x),r=round(im.width/im.height,4),frame=FR.get(w['מסגרת'],'gold'),wall=WL.get(w['צבע קיר'],'petrol'),home=w['בעמוד הבית']=='כן',tech=w['טכניקה'],
       alt=', '.join(x for x in ((title if not title.startswith('מסדרת') else ''),str(w.get('תיאור התמונה') or ''),name) if x),ig=ig,dm='https://ig.me/m/'+(ig or OIG),profile=IGU+(ig or OIG)+'/',w12=W12,w64=W64,
       msg=f'היי, ראיתי באתר של איגוד האמנים {q} שלך{ds}, ואשמח לשמוע על היצירה.' if ig else f'היי, ראיתי באתר {q} של {name}{ds}, ואשמח ליצור קשר.'))
 for k in ART:  # כל אמן מופיע ברשימה, גם אם לא סומנה לו יצירה לעמוד הבית
@@ -49,7 +49,9 @@ for k in ART:  # כל אמן מופיע ברשימה, גם אם לא סומנה 
 HOME=[w for w in WK if w['home']]
 PAGES=[k for k in ART if (k=='iris-moalem' if '--stage3' in sys.argv else any(w['a']==k for w in WK))]
 IX='index.html' if PRE else ''
-def works_js(ws,up): return [{**{k:w[k] for k in ('name','title','sub','line','r','frame','wall','alt','ig','dm','profile','msg')},'src':f"{up}img/{w['id']}-1200.webp",'set':f"{up}img/{w['id']}-640.webp {w['w64']}w, {up}img/{w['id']}-1200.webp {w['w12']}w",'small':f"{up}img/{w['id']}-200.webp"} for w in ws]
+CF=R/'data/comments.txt';CURL=CF.read_text('utf8').strip() if CF.exists() else ''  # כתובת שירות התגובות; ריק = אין תגובות באתר
+CM='' if not (CURL or PRE) else f'''<section class="cm" data-url="{e(CURL)}" aria-label="תגובות"><h3>תגובות</h3><ul class="cl"></ul><p class="cn"></p><form><label>השם שלכם<input name="n" maxlength="40" autocomplete="name" required></label><label>התגובה<textarea name="t" maxlength="300" rows="3" required></textarea></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">לשלוח תגובה</button><p class="cs" role="status"></p><p class="cp">השם והתגובה יופיעו באתר לכולם.</p></form></section>'''
+def works_js(ws,up): return [{**{k:w[k] for k in ('key','name','title','sub','line','r','frame','wall','alt','ig','dm','profile','msg')},'src':f"{up}img/{w['id']}-1200.webp",'set':f"{up}img/{w['id']}-640.webp {w['w64']}w, {up}img/{w['id']}-1200.webp {w['w12']}w",'small':f"{up}img/{w['id']}-200.webp"} for w in ws]
 def frame(w,up,attr='',sizes='(max-width:760px) 62vw, 500px',lazy=True,small=False):
     src=f'<img src="{up}img/{w["id"]}-640.webp" srcset="{up}img/{w["id"]}-640.webp {w["w64"]}w, {up}img/{w["id"]}-1200.webp {w["w12"]}w" sizes="{sizes}" alt="{e(w["alt"])}"{" loading=lazy" if lazy else " fetchpriority=high"} draggable="false">'
     return f'<button type="button" class="w fr {w["frame"]}" style="--r:{w["r"]}" {attr}>{src}<i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="s"></i></button>'
@@ -63,8 +65,8 @@ def box(w,h='h3'):
     return f'''<div class="box{'' if g else ' via'}"><{h}>{'לדבר עם '+n if g else 'רוצים לשאול על היצירה?'}</{h}><p class="m">{e(w['msg'])}</p><a class="btn cta" href="{w['dm']}" target="_blank" rel="noopener">{'לשלוח הודעה באינסטגרם' if g else 'לפנות לאיגוד'}</a><p class="ok" aria-live="polite"></p><a class="pf" href="{w['profile']}" target="_blank" rel="noopener">לפרופיל של <span class="pn1">{n}</span> <bdi class="hd">{'@'+g if g else ''}</bdi></a></div>'''
 def viewer(w,up): return f'''<dialog aria-label="היצירה מקרוב"><button type="button" class="tx shut">להחזיר לקיר</button><div class="v"><div><div class="stage"><div class="sh"></div><div class="fr bx {w['frame']}" role="img" style="--r:{w['r']}"><div class="fc ft"><img src="{up}img/{w['id']}-200.webp" sizes="(max-width:760px) 60vw, 700px" alt="" draggable="false"><i class="s"></i><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><div class="gl" style="position:absolute"></div></div><div class="fc bk"><div><p><b></b><span></span></p></div></div><div class="sl"></div><div class="sr"></div><div class="st"></div><div class="sb"></div></div></div>
 <div class="ctl"><button type="button" class="tx flip">להפוך לצד השני</button><button type="button" class="tx zoom">להתקרב</button><span>גוררים כדי לסובב</span></div></div>
-<div class="pn"><div aria-live="polite"><h2></h2><p class="d"></p></div>{box(w)}</div>
-<div class="th"><button type="button" class="arr prev" aria-label="היצירה הקודמת">{AR['p']}</button><div class="ts"></div><button type="button" class="arr next" aria-label="היצירה הבאה">{AR['n']}</button></div></div></dialog>'''
+<div class="pn"><div aria-live="polite"><h2></h2><p class="d"></p></div>{box(w)}{'<button type="button" class="tx tocm">לכתוב תגובה</button>' if CM else ''}</div>
+<div class="th"><button type="button" class="arr prev" aria-label="היצירה הקודמת">{AR['p']}</button><div class="ts"></div><button type="button" class="arr next" aria-label="היצירה הבאה">{AR['n']}</button></div></div>{CM}</dialog>'''
 NV=(('/artists/','האמנים'),('/events/','תערוכות'),('/about/','על האיגוד'),('/join/','הצטרפות'))
 def NAV(path,up): return ''.join(f'<a href="{up}{u[1:]}{IX}"'+(' aria-current="page"' if path==u else '')+f'>{t}</a>' for u,t in NV)
 def page(path,title,desc,body,ws,ld,og,up='',artist=False,home=False,wall=''):
@@ -137,7 +139,7 @@ JM='היי, אני אמן/ית מהאזור ואשמח לשמוע איך מצט�
 sub('/join/','הצטרפות',HD('יש עוד מקום על הקיר','הצטרפות לאיגוד ויצירת קשר')+f'''<section class="sec dark"><div class="who solo"><div><div class="box"><h2>לכתוב לאיגוד</h2><p class="m">{JM}</p><a class="btn cta" href="https://ig.me/m/{OIG}" target="_blank" rel="noopener" data-msg="{JM}">לשלוח הודעה באינסטגרם</a></div><p class="note">רוצים לדבר על יצירה מסוימת? בעמוד של כל אמן יש כפתור הודעה. <a href="../artists/{IX}">לכל האמנים</a></p></div></div></section>''',[{'@type':'ContactPage','url':BASE+'/join/','name':'הצטרפות וקשר','inLanguage':'he'}],wall='rust')
 for k in PAGES:
     a=ART[k];ws=[w for w in WK if w['a']==k];u=f'/artists/{k}/';up='../../';urls.append(u)
-    dom=a['תחום'];q=a['הטקסט של האמן']
+    dom=a['תחום'];q=str(a['הטקסט של האמן']).replace('[...]','…')
     txt=f'<h2>כמה מילים</h2><p class="q">{e(q)}</p>' if q else ''
     li=''.join(f'<li>{frame(w,up,f"data-open={j}","300px")}<h3>{e(w["title"] or w["name"])}</h3><p>{e(w["sub"])}</p></li>' for j,w in enumerate(ws))
     post=f'<a class="pf" href="{a["הפוסט שלנו"]}" target="_blank" rel="noopener">הפוסט שלנו על {e(a["שם"])}</a>' if a['הפוסט שלנו'] else ''

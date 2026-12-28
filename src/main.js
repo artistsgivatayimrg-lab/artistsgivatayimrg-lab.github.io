@@ -60,7 +60,7 @@ function show(j) {
   bx.className = 'fr bx ' + w.frame; bx.style.setProperty('--r', w.r); bx.setAttribute('aria-label', w.alt);
   const im = $('.ft img'); im.src = w.src; im.srcset = w.set; im.alt = w.alt;
   $('.bk b').textContent = w.name; $('.bk span').textContent = w.line; $('.pn h2').textContent = w.name; $('.pn .d').textContent = w.line;
-  box($('.pn .box'), w);
+  box($('.pn .box'), w); comments();
   $$('.ts button').forEach((b, k) => { k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); if (k === i && dlg.open) { const p = b.parentNode, d = b.getBoundingClientRect(), q = p.getBoundingClientRect(); p.scrollBy({ left: d.left + d.width / 2 - q.left - q.width / 2 }); } });
   big = false; $('.zoom').textContent = 'להתקרב'; lay(); size(); sc = 1; rx = 5; ry = mq.matches ? -28 : -75; glide(-28, 5, 1);
 }
@@ -73,8 +73,34 @@ st.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); drag = { 
 st.addEventListener('pointermove', (e) => { if (!drag) return; drag.v = (e.clientX - drag.x) * 0.45; ry += drag.v; rx = Math.max(-28, Math.min(28, rx - (e.clientY - drag.y) * 0.25)); drag.x = e.clientX; drag.y = e.clientY; paint(); });
 const end = () => { if (!drag) return; let v = drag.v; drag = null; if (mq.matches) return; const f = () => { v *= 0.9; ry += v; paint(); if (Math.abs(v) > 0.05) raf = requestAnimationFrame(f); }; f(); };
 st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('dragstart', (e) => e.preventDefault());
-dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i + 1); else if (e.key === 'ArrowRight') show(i - 1); });
+dlg.addEventListener('keydown', (e) => { if (e.target.closest('form')) return; if (e.key === 'ArrowLeft') show(i + 1); else if (e.key === 'ArrowRight') show(i - 1); });
 W.forEach((w, j) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', w.alt); const m = new Image(); m.loading = 'lazy'; m.alt = ''; m.src = w.small; b.append(m); b.onclick = () => show(j); $('.ts').append(b); });
+
+/* comments */
+const cm = $('.cm'), cu = cm && cm.dataset.url;
+let all = null, asked = false;
+function comments() {
+  if (!cm) return;
+  if (!asked) { asked = true; if (cu) fetch(cu).then((r) => r.json()).then((d) => { all = d; comments(); }, () => { all = {}; comments(); }); else all = {}; }
+  const l = $('.cl', cm), key = W[i].key, c = (all && all[key]) || []; l.textContent = '';
+  c.forEach((x) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), p = document.createElement('p'); b.textContent = x.n; s.textContent = x.d; p.textContent = x.t; li.append(b, s, p); l.append(li); });
+  $('.cn', cm).textContent = !all ? 'טוענים תגובות.' : c.length ? '' : 'עוד אין תגובות. אפשר לכתוב את הראשונה.';
+  $('.tocm').textContent = c.length ? `תגובות (${c.length})` : 'לכתוב תגובה'; $('.cs', cm).textContent = '';
+}
+if (cm) {
+  $('.tocm').onclick = () => cm.scrollIntoView({ behavior: mq.matches ? 'auto' : 'smooth' });
+  const f = $('form', cm), s = $('.cs', cm), b = $('button', f);
+  f.addEventListener('submit', (e) => {
+    e.preventDefault(); const key = W[i].key, n = f.n.value.trim(), t = f.t.value.trim();
+    if (!n || !t) { s.textContent = 'צריך למלא שם ותגובה.'; return; }
+    if (/https?:|www\.|\.(com|net|ru|xyz|info|co)\b/i.test(n + ' ' + t)) { s.textContent = 'אי אפשר לשלוח קישורים בתגובה.'; return; }
+    const done = () => { b.disabled = false; all = all || {}; (all[key] = all[key] || []).push({ n, t, d: now.toLocaleDateString('he-IL') }); f.t.value = ''; if (W[i].key === key) { comments(); s.textContent = 'תודה! התגובה שלכם מופיעה באתר.'; } };
+    const bad = (m) => { b.disabled = false; s.textContent = m || 'התגובה לא נשלחה. נסו שוב בעוד רגע.'; };
+    b.disabled = true; s.textContent = 'שולחים.';
+    if (!cu) { done(); s.textContent = 'זו תצוגה מקדימה: התגובה לא נשמרה.'; return; }
+    fetch(cu, { method: 'POST', body: JSON.stringify({ w: key, n, t, h: f.site.value }) }).then((r) => r.json()).then((d) => d.ok ? done() : bad(d.m), () => bad());
+  });
+}
 
 /* message boxes */
 function box(el, w) { el.classList.toggle('via', !w.ig); $('h3', el).textContent = w.ig ? 'לדבר עם ' + w.name : 'רוצים לשאול על היצירה?'; $('.m', el).textContent = w.msg; const c = $('.cta', el); c.href = w.dm; c.textContent = w.ig ? 'לשלוח הודעה באינסטגרם' : 'לפנות לאיגוד'; $('.ok', el).textContent = ''; const p = $('.pf', el); p.href = w.profile; $('.pn1', p).textContent = w.name; $('.hd', p).textContent = w.ig ? '@' + w.ig : ''; }
